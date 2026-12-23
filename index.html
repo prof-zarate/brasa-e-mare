@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Brasa e Maré</title>
+<meta name="claude:search" content="Jogo cooperativo de plataforma e quebra-cabeça para duas pessoas no mesmo teclado. Uma raposinha de brasa e um axolote de água atravessam lava, água, portas, alavancas e elevadores numa ilha vulcânica. Luz e sombra em tempo real, seis fases.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Grandstander:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6ea;--deep:#12282d;--fire:#ff7a4a;--sea:#4fe0d0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b1a1e;color:var(--ink);font:500 16px/1.5 Figtree,"Segoe UI",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;margin:auto;width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+h1,h2{font-family:Grandstander,"Trebuchet MS",sans-serif;font-weight:800;line-height:1;margin:0}
+button{font:700 16px/1 Figtree,"Segoe UI",sans-serif;color:var(--ink);background:#12282dcc;border:0;border-radius:14px;min-height:44px;padding:0 18px;cursor:pointer}
+button:hover{background:#1f434acc}
+button:focus-visible,input:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--fire);color:#2b0d06;font-size:19px;min-height:54px;padding:0 30px}
+button.go:hover{background:#ff9468}
+[hidden]{display:none!important}
+#title{position:absolute;inset:0;padding:5cqw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:min(20px,1.7cqw)}
+#title h1{font-size:clamp(34px,8cqw,140px);text-shadow:0 .04em .4em #0a1c2099}
+#title p{margin:0;max-width:34ch;font-size:clamp(14px,1.5cqw,22px);text-shadow:0 1px 8px #0a1c20}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who{display:flex;align-items:center;gap:10px;background:#12282dcc;border-radius:14px;padding:6px 14px 6px 8px}
+.who b{font-size:14px;color:var(--c)}
+.who input{width:118px;font:700 16px Figtree,"Segoe UI",sans-serif;color:var(--ink);background:#0b1a1e;border:0;border-radius:9px;padding:9px 11px}
+#lv button{width:48px;height:48px;padding:0;font-size:18px}
+#lv button.done{background:#2f8f84}
+#hud{position:absolute;left:1.4cqw;right:1.4cqw;top:.55cqw;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-weight:700;font-size:clamp(12px,1.15cqw,20px);text-shadow:0 1px 6px #000}
+#hud .row{pointer-events:auto;gap:6px;flex-wrap:nowrap}
+#hud button{min-height:0;height:clamp(28px,2.2cqw,40px);padding:0 12px;font-size:clamp(12px,.95cqw,16px);border-radius:9px}
+.panel{position:absolute;inset:0;margin:auto;width:min(440px,90%);height:max-content;background:#12282df2;border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.panel h2{font-size:34px}.panel p{margin:0}
+#toast{position:absolute;left:0;right:0;top:38%;text-align:center;font:800 clamp(26px,4.4cqw,80px)/1.1 Grandstander,"Trebuchet MS",sans-serif;text-shadow:0 .05em .5em #000a;opacity:0;pointer-events:none;transition:opacity .6s}
+#toast.on{opacity:1}
+#touch{position:absolute;inset:auto 0 1.5cqw;display:flex;justify-content:space-between;padding:0 1.5cqw;pointer-events:none}
+#touch div{display:flex;gap:8px}
+#touch button{pointer-events:auto;width:58px;height:58px;padding:0;font-size:22px;opacity:.75;touch-action:none;user-select:none}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="c" width="1920" height="1080" aria-label="Área do jogo"></canvas>
+<div id="hud" hidden><span id="hName"></span><span id="hInfo"></span>
+ <div class="row"><button id="bSound">Som</button><button id="bFull">Tela cheia</button><button id="bRe">Reiniciar (R)</button><button id="bPause">Pausa (Esc)</button></div></div>
+<div id="toast" role="status"></div>
+<div id="title">
+ <h1>Brasa &amp; Maré</h1>
+ <p>Um jogo para duas pessoas. O fogo atravessa a lava, a água atravessa a água, e ninguém chega ao fim sem o outro.</p>
+ <div class="row">
+  <label class="who" style="--c:#ff9a70"><span><b id="k0">Setas</b></span><input id="n0" maxlength="12" aria-label="Nome de quem joga com o fogo"></label>
+  <label class="who" style="--c:#7ff0e3"><span><b id="k1">W A D</b></span><input id="n1" maxlength="12" aria-label="Nome de quem joga com a água"></label>
+  <button id="bSwap">Trocar controles</button>
+ </div>
+ <div class="row"><button class="go" id="bPlay">Jogar</button><span class="row" id="lv"></span></div>
+</div>
+<div id="pause" class="panel" hidden><h2>Pausa</h2><button class="go" id="bBack">Continuar</button><button id="bMenu">Voltar ao início</button></div>
+<div id="win" class="panel" hidden><h2 id="wT"></h2><p id="wS"></p><button class="go" id="bNext">Próxima fase</button><button id="bAgain">Jogar de novo</button></div>
+<div id="touch" hidden><div data-p="1"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="j">▲</button></div><div data-p="0"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="j">▲</button></div></div>
+</div>
+<script src="fases.js"></script>
+<script src="fisica.js"></script>
+<script src="arte.js"></script>
+<script src="luz.js"></script>
+<script src="som.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
