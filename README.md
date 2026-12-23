@@ -4,6 +4,10 @@ Jogo cooperativo de fogo e água para duas pessoas no mesmo teclado, direto no n
 
 ## Como jogar
 
+**Jogue agora:** https://prof-zarate.github.io/brasa-e-mare/
+
+Ou, para jogar sem internet:
+
 1. Clique em **Code → Download ZIP** e extraia a pasta.
 2. Abra o arquivo `index.html` com dois cliques.
 
